@@ -1,0 +1,24 @@
+name: PR title
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  jira-prefix:
+    name: Check Jira prefix
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate PR title
+        shell: bash
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          LC_ALL: C
+        run: |
+          jira_prefix='^[A-Z][A-Z0-9]*-[0-9]+([[:space:]]|:|$)'
+          if [[ ! $PR_TITLE =~ $jira_prefix ]]; then
+            echo '::error::PR title must start with a Jira issue key, for example: XXXXXX-1234 Fix login'
+            exit 1
+          fi
